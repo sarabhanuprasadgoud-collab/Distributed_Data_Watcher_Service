@@ -33,25 +33,15 @@ A lightweight, asynchronous Python service that monitors a landing zone (`./inbo
 
 ## 4. Architectural Choices
 
-• Async I/O with asyncio:
+• **Async I/O with asyncio**: Used to ensure non‑blocking file monitoring and concurrent processing. This way, large files don’t delay detection of new arrivals.
 
-Used to ensure non‑blocking file monitoring and concurrent processing. This way, large files don’t delay detection of new arrivals.
+• **Schema validation with Pydantic**: Provides strict type checks and clear error handling for incoming JSON telemetry, making the service more robust against malformed data.
 
-• Schema validation with Pydantic:
+• **SQLite for persistence**: Chosen for simplicity and portability. It requires no external setup and is sufficient for lightweight ingestion workloads.
 
-Provides strict type checks and clear error handling for incoming JSON telemetry, making the service more robust against malformed data.
+• **Containerization with Docker**: A Dockerfile is included to guarantee reproducible environments and simplify deployment across local machines, CI/CD pipelines, and cloud platforms.
 
-• SQLite for persistence:
-
-Chosen for simplicity and portability. It requires no external setup and is sufficient for lightweight ingestion workloads.
-
-• Containerization with Docker:
-
-A Dockerfile is included to guarantee reproducible environments and simplify deployment across local machines, CI/CD pipelines, and cloud platforms.
-
-• Future scalability:
-
-The design balances simplicity with scalability. It can easily evolve toward PostgreSQL or cloud‑native services such as Amazon Relational Database Service (Amazon RDS), Amazon Elastic Container Service (Amazon ECS), and AWS Fargate when higher throughput is required.
+• **Future scalability**: The design balances simplicity with scalability. It can easily evolve toward PostgreSQL or cloud‑native services such as Amazon Relational Database Service (Amazon RDS), Amazon Elastic Container Service (Amazon ECS), and AWS Fargate when higher throughput is required.
 
 ## 5. Setup
 
@@ -87,17 +77,17 @@ Example (sensor_data.json):
 
 ## 8. Scaling Strategy (10,000 files/minute)
 
-• File ingestion: Instead of watching a local folder, I would move incoming files to Amazon Simple Storage Service (Amazon S3), which is designed for massive parallel uploads and reliable storage.
+• **File ingestion**: Instead of watching a local folder, I would move incoming files to Amazon Simple Storage Service (Amazon S3), which is designed for massive parallel uploads and reliable storage.
 
-• Event queue: Configure Amazon S3 events to push notifications into Amazon Simple Queue Service (Amazon SQS) or Apache Kafka, so multiple worker containers can consume jobs concurrently without conflicts.
+• **Event queue**: Configure Amazon S3 events to push notifications into Amazon Simple Queue Service (Amazon SQS) or Apache Kafka, so multiple worker containers can consume jobs concurrently without conflicts.
 
-• Horizontal scaling: Run the watcher service as Docker containers in Amazon Elastic Container Service (Amazon ECS) with AWS Fargate (serverless container execution). This makes it easy to scale out tasks when load increases.
+• **Horizontal scaling**: Run the watcher service as Docker containers in Amazon Elastic Container Service (Amazon ECS) with AWS Fargate (serverless container execution). This makes it easy to scale out tasks when load increases.
 
-• Database: Replace SQLite with Amazon Relational Database Service (Amazon RDS) using PostgreSQL, which supports concurrent writes, read replicas, and higher throughput.
+• **Database**: Replace SQLite with Amazon Relational Database Service (Amazon RDS) using PostgreSQL, which supports concurrent writes, read replicas, and higher throughput.
 
-• Monitoring & auto‑scaling: Use Amazon CloudWatch to track CPU, memory, and queue depth, and configure auto‑scaling policies to adjust container count automatically.
+• **Monitoring & auto‑scaling**: Use Amazon CloudWatch to track CPU, memory, and queue depth, and configure auto‑scaling policies to adjust container count automatically.
 
-• Batching: Optimize processing by handling files in small batches rather than one‑by‑one, reducing overhead and improving throughput.
+• **Batching**: Optimize processing by handling files in small batches rather than one‑by‑one, reducing overhead and improving throughput.
 
 ---
 
