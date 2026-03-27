@@ -1,0 +1,13 @@
+version: "3.9"
+
+services:
+  watcher:                              # Service name
+    build: .                            # Build image from Dockerfile in current folder
+    container_name: watcher-service     # Container name
+    command: ["python", "-m", "main"]   # Run the main module
+    volumes:
+      # Map local folders into the container
+      - ./Distributed_Data_Watcher_Service/inbox:/app/Distributed_Data_Watcher_Service/inbox
+      - ./Distributed_Data_Watcher_Service/processed:/app/Distributed_Data_Watcher_Service/processed
+      - ./Distributed_Data_Watcher_Service/error:/app/Distributed_Data_Watcher_Service/error
+    restart: always   # Automatically restart the container if it stops or crashes
